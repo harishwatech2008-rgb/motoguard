@@ -1,0 +1,62 @@
+{
+  "name": "motorguard-desktop",
+  "version": "2.1.0",
+  "description": "MOTORGUARD — Predict Today. Prevent Tomorrow. Industrial Motor Monitoring Desktop Application",
+  "main": "electron/main.cjs",
+  "author": "MOTORGUARD",
+  "license": "MIT",
+  "scripts": {
+    "build:frontend": "npm.cmd --prefix frontend run build",
+    "build:backend": "backend\\.venv\\Scripts\\pyinstaller.exe --noconfirm --clean --onedir --name motorguard-backend --paths backend --hidden-import uvicorn.logging --hidden-import uvicorn.loops --hidden-import uvicorn.loops.auto --hidden-import uvicorn.protocols --hidden-import uvicorn.protocols.http --hidden-import uvicorn.protocols.http.auto --hidden-import uvicorn.protocols.websockets --hidden-import uvicorn.protocols.websockets.auto --hidden-import uvicorn.lifespan --hidden-import uvicorn.lifespan.on --hidden-import serial.tools.list_ports --distpath backend/dist --workpath backend/build --specpath backend/build backend/app/main.py",
+    "start": "electron .",
+    "desktop:dev": "set MOTORGUARD_DEV_URL=http://localhost:5173&& electron .",
+    "desktop:build": "npm.cmd run build:frontend && npm.cmd run build:backend && electron-builder --win",
+    "desktop:dir": "npm.cmd run build:frontend && npm.cmd run build:backend && electron-builder --win --dir"
+  },
+  "devDependencies": {
+    "electron": "^35.0.2",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.motorguard.desktop",
+    "productName": "MOTORGUARD",
+    "copyright": "Copyright © 2026 MOTORGUARD",
+    "directories": {
+      "output": "release",
+      "buildResources": "electron"
+    },
+    "files": [
+      "electron/**/*",
+      "frontend/dist/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "backend/dist/motorguard-backend",
+        "to": "backend",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "electron/icon.ico",
+      "artifactName": "MOTORGUARD-Setup-${version}.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "MOTORGUARD"
+    }
+  }
+}
